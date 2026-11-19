@@ -5,7 +5,7 @@ import {SupabaseCatalogRepository} from "./catalog.repository.ts";
 
 function project(snapshot:CatalogSnapshot,offer:Offer):Promotion|null {
  const visible=visibleOffer(snapshot,offer);
- if(!visible||offer.priceCents===null||offer.availability==="unknown"||offer.updatedAt===null)return null;
+ if(!visible||!offer.isPromotion||offer.priceCents===null||offer.availability==="unknown"||offer.updatedAt===null)return null;
  return {id:offer.id,revision:offer.revision,storeId:offer.storeId,categoryId:visible.product.categoryId,
   productName:visible.product.name,priceCents:offer.priceCents,previousPriceCents:offer.previousPriceCents,
   availability:offer.availability,startsAt:offer.startsAt,endsAt:offer.endsAt,updatedAt:offer.updatedAt,

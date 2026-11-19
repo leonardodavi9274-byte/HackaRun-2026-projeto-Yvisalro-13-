@@ -68,9 +68,10 @@ Pixel House) com vigência relativa ao momento da aplicação. Requer 0016 e 001
 ## Modo demonstração sem Supabase
 
 Sem SUPABASE_URL e SUPABASE_SECRET_KEY, a API serve GET /mall e /promotions a partir de
-backend/src/infrastructure/demo: a planta do Shopping Veredas Douradas (0021) em memória, com as
-21 lojas do catálogo do protótipo posicionadas por backend/scripts/generate-demo-veredas.mjs
-(que também grava piso e distância de caminhada em frontend/src/features/demo/data). O frontend
+backend/src/infrastructure/demo: o mapa antigo fictício do Shopping Veredas Douradas, com
+dois pisos e as 10 lojas aprovadas, gerado por backend/scripts/generate-demo-veredas.mjs a
+partir da planta da migração 0021. O gerador
+também grava piso e distância de caminhada em frontend/src/features/demo/data. O frontend
 detecta database.configured = false em /health e usa o catálogo fictício e uma conta local
 (frontend/src/features/demo). Em produção, defina VITE_DEMO_MODE=false.
 
@@ -105,3 +106,67 @@ Os arquivos locais 0019_catalog_foundation.sql e 0020_catalog_demo.sql foram cri
 O corte aposenta o acesso da API à fonte promocional antiga e exige backup, mapeamento
 explícito de cada oferta, janela coordenada e implantação conjunta do adaptador. Consultar
 ../../docs/migracao-catalogo-promocoes.md. Nenhum SQL foi aplicado remotamente nesta execução.
+
+## Inventário para reconciliação da vitrine (feature 011)
+
+No repositório local, `0021_veredas_douradas_map.sql` e `0022_prototype_demo_stores.sql`
+são versionadas; `0021_demo_fashion_offers.sql`, `0022_demo_40_stores.sql` e
+`0023_demo_vitrine.sql` são arquivos locais ainda não versionados. Ser versionado não
+comprova aplicação em banco; o estado de qualquer Supabase existente não foi consultado.
+
+A migração local de moda depende do catálogo 0019–0020. A expansão local de lojas
+depende da planta original de 0016 e de unidades vagas que podem ser ocupadas pela
+migração versionada de protótipo. A vitrine local 0023 depende da expansão e adiciona
+campos e categorias que podem colidir com as da planta versionada. As duas versões
+0021 e as duas versões 0022 não formam uma sequência automática válida. Nenhuma delas
+deve ser reordenada ou aplicada supondo que um banco esteja vazio.
+
+Antes de qualquer aplicação em ambiente autorizado, consultar o histórico real do banco,
+verificar dados, dependências e conflitos, preservar migrações já aplicadas e preparar
+uma sequência com versões únicas. As 10 lojas aprovadas e o mapa antigo de dois pisos são o
+novo alvo da feature 011. Não há autorização para aplicar SQL remotamente nesta tarefa.
+
+## Produtos e imagens de moda para demonstração (feature 008)
+
+**Atenção — integração pendente:** a `main` também contém migrações numeradas 0021
+e 0022. Os arquivos locais de moda, das 40 lojas e da vitrine ainda não foram
+compatibilizados com elas e não devem ser aplicados em sequência. A 0022 da `main`
+acrescenta lojas e ocupa unidades que a migração local considera vazias; a 0021 da
+`main` também cria categorias que colidem com a numeração e os dados previstos na
+vitrine local. É necessário planejar a reconciliação dos dados e dos identificadores
+antes de atribuir nova numeração ou executar qualquer migração.
+
+Depois de 0019 e 0020, o arquivo local 0021_demo_fashion_offers.sql acrescenta a
+Camiseta Areia à loja fictícia Moda Leve: R$ 59,90, antes R$ 79,90. O Tênis Estrela
+preto e os preços de R$ 150,00 na Passo Firme e R$ 165,00 na Corre Tênis já constam
+em 0020 e não são alterados. Todos são exemplos fictícios; os valores não são preços
+reais e não recebem atualização automática. As imagens ilustrativas locais estão em
+frontend/public/demo e são vinculadas somente aos identificadores de demonstração.
+Confirme a numeração e o estado das migrações antes de aplicar; a criação do arquivo
+não significa aplicação no Supabase.
+
+## Histórico local da expansão anterior (não reconciliada)
+
+A migração local 0022_demo_40_stores.sql acrescenta 22 lojas às 18 da demonstração e
+cria uma nova versão provisória do mapa com cinco pisos. Preserva a loja originalmente
+sem posição: são 39 lojas no mapa e uma na lista como localização indisponível.
+O script só aceita o Shopping Aurora fictício e o mapa provisório original, com as
+unidades necessárias livres; aborta a transação se as condições não forem atendidas.
+A lista completa está em ../../docs/lojas-shopping-demonstracao.md. A migração foi
+preparada localmente e não foi aplicada em serviço externo.
+
+## Histórico local da vitrine anterior (não reconciliada)
+
+A migração local 0023_demo_vitrine.sql complementa as 40 lojas com especialidades e
+uma oferta fictícia por loja, preservando os produtos e preços existentes. Alguns nomes
+de loja são ajustados à especialidade, sem mudar seus identificadores ou posições.
+Setores adicionais são visíveis na vitrine e não aumentam as nove opções de interesses
+do cadastro. Imagens locais por grupo são identificadas como ilustrativas e podem ser
+reutilizadas. A migração também diferencia explicitamente ofertas comuns de promoções.
+Consulte ../../docs/lojas-shopping-demonstracao.md para produtos e valores fictícios.
+Fachadas genéricas por categoria também são compartilhadas entre lojas fictícias e
+identificadas como ilustrações na interface; não são fotografias de estabelecimentos reais.
+
+A implantação da API que depende dos novos campos exige migração e versão de código
+coordenadas. Revise a ordem 0019–0023 e o corte do catálogo antes de qualquer aplicação.
+Nenhuma migração foi aplicada a Supabase nesta execução.

@@ -47,3 +47,23 @@
 - **Decisão**: última migração observada neste checkout é 0018; confirmar números livres no momento de implementar, pois a 009 prevê 0019 e pode ser integrada antes. Não alterar migrações já aplicadas; migração e rollback/corte têm plano documentado.
 - **Motivo**: evitar colisão e alterações de histórico já implantado.
 - **Alternativas**: reservar número agora ou reescrever 0017/0018 foram rejeitadas. O planejamento não prova configuração nem aplicação remota.
+
+## Ampliação — chat de descoberta
+
+### R8 — Provedor e interpretação
+
+- **Decisão**: Responses API com `gpt-5.4-mini` configurável no servidor, inicialmente para interpretar intenção, termos e pergunta de esclarecimento em formato estruturado. Validar esquema, limites e lista de intenções; nenhuma ferramenta de escrita, shell, busca web ou acesso livre ao banco. Fixar configuração e consultar disponibilidade e preço na ativação.
+- **Motivo**: o usuário escolheu IA da OpenAI; o [modelo documenta Responses, saída estruturada e function calling](https://developers.openai.com/api/docs/models/gpt-5.4-mini). A [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses) é recomendada para integrações novas. A API e seus custos não estão configurados nem foram exercitados neste trabalho.
+- **Alternativas**: regras sem IA não atendem à escolha; Codex como agente de programação e infraestrutura de agente com ferramentas de execução adicionam capacidades não necessárias; outro modelo pode ser configurado após análise de disponibilidade e custo.
+
+### R9 — Fatos e navegação
+
+- **Decisão**: serviços existentes executam consultas públicas; o servidor monta afirmações factuais, cartões e destinos usando exclusivamente IDs e dados lidos na requisição. O modelo não formula fatos de ofertas nem seleciona destinos sem validação; resultados vazios só após consulta bem-sucedida. Não transformar dados retornados em instruções para o modelo. Quando o contexto não permite determinar intenção, pedir esclarecimento por texto controlado.
+- **Motivo**: limita invenção e mantém as regras existentes de catálogo, equivalência e localização. Consulte [contrato](contracts/chat.md).
+- **Alternativas**: respostas inteiramente livres, busca web ou dados estáticos no prompt não garantem correspondência com catálogo atual.
+
+### R10 — Sessão, privacidade e custo
+
+- **Decisão**: histórico limitado em memória do navegador, transmitido somente como dados não confiáveis e validado em cada requisição; sem persistência de mensagens no projeto, logs de conteúdo ou perfis. Enviar `store: false`, avisar sobre envio ao provedor e desaconselhar dados pessoais. Proteção contra abuso por limites configuráveis de taxa, tamanho, tempo e chamadas, sem registrar texto; rejeitar carga inválida. Antes de disponibilizar publicamente, configurar orçamento e controles do provedor.
+- **Motivo**: o histórico permite acompanhamento sem criar um banco ou vincular identidade. Segundo [controles de dados da OpenAI](https://developers.openai.com/api/docs/guides/your-data), `store: false` não significa ausência de logs de monitoramento; a retenção padrão pode chegar a 30 dias, conforme a política aplicável.
+- **Alternativas**: histórico persistente exige requisitos de retenção e autorização adicionais; ausência de contexto prejudica perguntas de acompanhamento; ausência de limites expõe orçamento e serviço.

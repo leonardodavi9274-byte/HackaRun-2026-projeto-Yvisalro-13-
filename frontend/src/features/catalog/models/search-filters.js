@@ -9,7 +9,7 @@ export function parsePrice(value){
 export function buildFilters(draft,categories){
  const min=parsePrice(draft.minPrice),max=parsePrice(draft.maxPrice);
  if(min!==null&&max!==null&&min>max)throw new Error("O preço mínimo não pode ser maior que o máximo.");
- if(draft.typeId&&draft.categoryId&&!categories.find(c=>c.id===draft.categoryId)?.types.some(t=>t.id===draft.typeId))
+ if(categories.length&&draft.typeId&&draft.categoryId&&!categories.find(c=>c.id===draft.categoryId)?.types.some(t=>t.id===draft.typeId))
   throw new Error("O tipo não pertence à categoria escolhida.");
- return {q:draft.q.trim(),categoryId:draft.categoryId,typeId:draft.typeId,minPriceCents:min,maxPriceCents:max};
+ return {q:draft.q.trim(),categoryId:draft.categoryId,typeId:draft.typeId,storeId:draft.storeId,minPriceCents:min,maxPriceCents:max};
 }

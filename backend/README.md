@@ -52,3 +52,11 @@ Sem configuração, a saúde continua disponível e operações dependentes reto
 GETs públicos em `/api/v1/catalog`: `/categories`, `/offers`, `/products/:id`, `/offers/:id`, `/variants/:id` e `/variants/:id/similar`. Filtros, erros e estados estão no [contrato](../specs/010-busca-comparacao-produtos/contracts/api.md). A fonte de promoções passa ao mesmo catálogo canônico; a ativação depende da [transição coordenada](../docs/migracao-catalogo-promocoes.md). Nenhuma migração remota foi aplicada nesta implementação.
 
 Build de backend concluído em 2026-11-14. Não foram executados testes, cadastros, migrações remotas ou envios reais nesta execução.
+
+## Assistente de descoberta
+
+O código de `POST /api/v1/chat/discovery` interpreta perguntas pela Responses API e consulta os serviços públicos de catálogo ou lojas. A chave `OPENAI_API_KEY` permanece no backend; `OPENAI_MODEL` usa `gpt-5.4-mini` por padrão. Configure a conta, acesso ao modelo, cobrança e teto de gastos antes de habilitar o chat. `CHAT_ENABLED=true` e `CHAT_BUDGET_CONFIRMED=true` são declarações operacionais, não verificações automáticas de cobrança. Sem os pré-requisitos, somente o chat retorna indisponibilidade.
+
+Em desenvolvimento no loopback, `CHAT_RATE_MODE=local` ativa o controle em memória para uma instância. Para disponibilização pública ou múltiplas instâncias, configure na borda um limite compartilhado por origem de no máximo 10 solicitações em 10 minutos (ou configure limites equivalentes mais restritivos) e só então informe `CHAT_RATE_MODE=edge` e `CHAT_EDGE_RATE_CONFIRMED=true`. Essa confirmação é responsabilidade de quem implanta; o código não configura nem verifica a infraestrutura externa. `CHAT_RATE_LIMIT`, `CHAT_RATE_WINDOW_SECONDS` e `CHAT_TIMEOUT_SECONDS` têm padrões 10, 600 e 20; valores inválidos desativam o chat. Nunca exponha a API diretamente contornando a borda configurada.
+
+Mensagens são enviadas à OpenAI para processamento. O servidor usa `store: false`, não armazena histórico da conversa nem registra seu conteúdo; isso não garante ausência de retenção para monitoramento pelo provedor. A configuração de conta, o uso da API e os dados remotos não foram verificados nesta entrega. O frontend oferece busca comum quando o assistente está indisponível.

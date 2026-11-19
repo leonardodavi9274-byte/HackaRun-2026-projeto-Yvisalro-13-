@@ -1,6 +1,27 @@
 import { Icon } from "../../../shared/components/Icon.jsx";
 import { useHomeViewModel } from "../viewmodels/useHomeViewModel.js";
 import { AppLink } from "../../../app/Link.jsx";
+import {useEffect,useState} from "react";
+import {catalogRepository} from "../../catalog/repositories/catalog.repository.js";
+
+function PublicCategories(){
+  const [state,setState]=useState({loading:true,categories:[],error:false}),[attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    const controller=new AbortController();
+    setState({loading:true,categories:[],error:false});
+    catalogRepository.categories({signal:controller.signal}).then(data=>{
+      if(!controller.signal.aborted)setState({loading:false,categories:data.categories,error:false});
+    }).catch(()=>{if(!controller.signal.aborted)setState({loading:false,categories:[],error:true});});
+    return()=>controller.abort();
+  },[attempt]);
+  return <section className="proposal" aria-labelledby="public-categories-title">
+    <div className="section-heading"><div><span className="eyebrow">Explore a vitrine</span><h2 id="public-categories-title">Categorias de produtos</h2></div></div>
+    {state.loading&&<p role="status">Carregando categorias…</p>}
+    {state.error&&<div role="alert"><p>Não foi possível carregar as categorias.</p><button type="button" onClick={()=>setAttempt(value=>value+1)}>Tentar novamente</button></div>}
+    {!state.loading&&!state.error&&!state.categories.length&&<p>Nenhuma categoria disponível no momento.</p>}
+    <div className="account-categories">{state.categories.map(category=><AppLink className="category-label" key={category.id} to={`/buscar?categoryId=${encodeURIComponent(category.id)}`}>{category.label}</AppLink>)}</div>
+  </section>;
+}
 
 const steps = [
   {
@@ -70,6 +91,7 @@ export function ProjectHomeView() {
               <AppLink className="primary-link" to="/buscar">
                 Buscar produtos <Icon name="arrow" size={20} />
               </AppLink>
+              <p><AppLink to="/assistente">Conversar com o assistente de IA</AppLink></p>
               <p className="hero-note">
                 Uma vitrine para descobrir. Compras e pagamentos acontecem fora
                 do aplicativo.
@@ -116,6 +138,7 @@ export function ProjectHomeView() {
               </span>
             </div>
           </section>
+          <PublicCategories/>
           <section
             className="proposal"
             id="proposta"

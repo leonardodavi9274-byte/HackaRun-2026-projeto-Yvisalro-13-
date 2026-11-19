@@ -3,7 +3,7 @@
  * Lojas, produtos, marcas, preços, estoques e distâncias foram inventados para ilustrar as
  * telas do protótipo (docs/imagens/achei). Não representam empresas nem ofertas reais.
  * Os ids das lojas coincidem com as lojas servidas pela API em modo demonstração
- * (backend/src/infrastructure/demo, planta do Shopping Veredas Douradas fictício).
+ * (backend/src/infrastructure/demo, mapa fictício do Shopping Veredas Douradas).
  */
 import {STORE_PLACEMENT} from "./store-placement.js";
 
@@ -16,8 +16,8 @@ export const CATEGORIES = [
 ];
 
 /**
- * floor/distanceM abaixo são os das telas; na planta em escala real eles são substituídos pelo piso e
- * pela distância de caminhada calculados em store-placement.js (gerado a partir do mapa).
+ * floor/distanceM são substituídos pelo piso e pela distância simulada calculados em
+ * store-placement.js (gerado a partir do mapa fictício).
  */
 const BASE_STORES = [
   {id: "moda-leve", name: "Moda Leve", initials: "ML", color: "#6c34c9", floor: "Piso 1", distanceM: 80},
@@ -42,14 +42,19 @@ const BASE_STORES = [
   {id: "lumen-tech", name: "Lumen Tech", initials: "LT", color: "#334155", floor: "Piso 3", distanceM: 350},
 ];
 
-export const STORES = BASE_STORES.map(s => ({...s, ...(STORE_PLACEMENT[s.id] ? {floor: STORE_PLACEMENT[s.id].floor, distanceM: STORE_PLACEMENT[s.id].distanceM} : {})}));
+const APPROVED_IDS = new Set(["moda-leve", "passo-firme", "pixel-house", "brilho-beleza", "pagina-viva", "ponto-esporte", "arena-games", "grao-fino", "cantinho-das-letras", "universo-pixel"]);
+const EXTRA_STORES = [
+  {id:"cantinho-das-letras", name:"Presente Vivo", initials:"PV", color:"#9d4f67"},
+  {id:"universo-pixel", name:"Amigo Pet", initials:"AP", color:"#927147"},
+];
+export const STORES = [...BASE_STORES, ...EXTRA_STORES].filter(s => APPROVED_IDS.has(s.id)).map(s => ({...s, ...(STORE_PLACEMENT[s.id] ? {floor: STORE_PLACEMENT[s.id].floor, distanceM: STORE_PLACEMENT[s.id].distanceM} : {})}));
 
 /**
  * glyph: desenho do produto (ProductGlyph). tint/ink: cores do cartão.
  * terms: palavras pelas quais o produto é encontrado na busca; type: variante exibida como filtro.
  * offers: preço por loja em centavos; previousCents marca promoção; stock 0 = sem estoque.
  */
-export const PRODUCTS = [
+const BASE_PRODUCTS = [
   {id: "fone-orbit-x", name: "Fone Orbit X", categoryId: "eletronicos", group: "fones", glyph: "headphones", tint: "#e6e9fb", ink: "#2f4fd8",
     type: "over-ear", terms: ["fone", "fones", "headphone", "bluetooth", "sem fio", "over-ear", "orbit"],
     offers: [{storeId: "pixel-house", priceCents: 22900, previousCents: 29900, stock: 14},
@@ -144,6 +149,24 @@ export const PRODUCTS = [
       {storeId: "sport-vibe", priceCents: 4500, previousCents: null, stock: 6}]},
 ];
 
+// Excluir ofertas de lojas fora da demonstração sem alterar nem criar dados reais.
+const documentedExamples = [
+  ["vestido-leve", "Vestido leve", "moda", "shirt", "moda-leve", 11990, ["vestido", "roupa"]],
+  ["sandalia-casual", "Sandália casual", "tenis", "shoe", "passo-firme", 8990, ["sandália", "calçado"]],
+  ["fone-demo", "Fone de ouvido", "eletronicos", "headphones", "pixel-house", 12990, ["fone", "ouvido"]],
+  ["hidratante-demo", "Hidratante facial", "beleza", "bottle", "brilho-beleza", 4990, ["hidratante", "beleza"]],
+  ["livro-historias", "Livro de histórias", "livros", "book", "pagina-viva", 3990, ["livro", "histórias"]],
+  ["bola-esportiva", "Bola esportiva", "esporte", "ball", "ponto-esporte", 6990, ["bola", "esporte"]],
+  ["controle-demo", "Controle de jogo", "games", "gamepad", "arena-games", 17990, ["controle", "jogo"]],
+  ["cafe-coado", "Café coado", "cafe-doces", "cup", "grao-fino", 1200, ["café", "coado"]],
+  ["tenis-estrela-preto", "Tênis Estrela preto", "tenis", "shoe", "passo-firme", 15000, ["tênis", "estrela", "preto"]],
+  ["camiseta-areia-demo", "Camiseta Areia", "moda", "shirt", "moda-leve", 5990, ["camiseta", "areia"]],
+].map(([id,name,categoryId,glyph,storeId,priceCents,terms]) => ({id,name,categoryId,group:id,glyph,tint:"#f2eee9",ink:"#51473f",terms,offers:[{storeId,priceCents,previousCents:null,stock:5}]}));
+export const PRODUCTS = [...BASE_PRODUCTS.map(p => ({...p, offers: p.offers.filter(o => APPROVED_IDS.has(o.storeId))})).filter(p => p.offers.length), ...documentedExamples,
+  {id:"caneca-presente-demo", name:"Caneca para presente", categoryId:"presentes", group:"presentes", glyph:"cup", tint:"#fff2ee", ink:"#9d4f67", terms:["caneca", "presente", "presentes"], offers:[{storeId:"cantinho-das-letras", priceCents:3590, previousCents:null, stock:5}]},
+  {id:"brinquedo-pet-demo", name:"Brinquedo para cachorro", categoryId:"pets", group:"pet", glyph:"ball", tint:"#f4efe6", ink:"#927147", terms:["pet", "cachorro", "brinquedo", "animais"], offers:[{storeId:"universo-pixel", priceCents:2990, previousCents:null, stock:5}]},
+];
+
 /** Stories (tela 07): ofertas destacadas por loja; postedHoursAgo e validade são fictícios. */
 export const STORIES = [
   {id: "story-moda-1", storeId: "moda-leve", productId: "camiseta-linho-areia", headline: "Linho para o calor", postedHoursAgo: 3, validity: "Coleção nova da semana"},
@@ -184,4 +207,4 @@ const storeIndex = new Map(STORES.map(s => [s.id, s]));
 const productIndex = new Map(PRODUCTS.map(p => [p.id, p]));
 export const storeById = id => storeIndex.get(id) ?? null;
 export const productById = id => productIndex.get(id) ?? null;
-export const categoryLabel = id => CATEGORIES.find(c => c.id === id)?.label ?? id;
+export const categoryLabel = id => CATEGORIES.find(c => c.id === id)?.label ?? ({presentes:"Presentes", pets:"Pet shop"}[id] ?? id);

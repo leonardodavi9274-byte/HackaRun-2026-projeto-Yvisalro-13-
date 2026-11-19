@@ -107,3 +107,7 @@ frontend/src/
 ## Limitações e prontidão
 
 Pronto para `$speckit-tasks`, condicionado a que a equipe mantenha as premissas de raio e frequência e utilize uma fonte mínima de leitura até o catálogo definitivo. A feature não cria gestão de catálogo nem registra promoções reais automaticamente. Sem Supabase configurado ou sem ofertas confirmadas, o Início funciona sem pop-up. O projeto Supabase e migrações existentes são dependências operacionais. Nenhum código, migração, serviço ou fluxo funcional foi executado neste planejamento.
+
+## Complemento de demonstração — 2026-11-14
+
+Para FR-014 e FR-015, usar o catálogo único existente das migrações 0019–0020 e acrescentar dados fictícios por migração posterior, sem restaurar a fonte antiga nem aplicar alterações remotamente. Preservar o preço documentado do tênis preto e cadastrar uma camiseta com preço fixo de demonstração. Imagens locais geradas para a variante de tênis, a camiseta e as lojas correspondentes serão associadas apenas aos seus identificadores fictícios; o texto permanece disponível quando não houver imagem. A busca exibe o produto, o mapa a loja e o pop-up ambos, sem alterar as regras de elegibilidade ou proteção da rota. O vínculo local não representa um serviço de imagens ou gestão de catálogo.

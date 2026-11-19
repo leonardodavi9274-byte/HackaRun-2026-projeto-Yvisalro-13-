@@ -7,7 +7,7 @@ export type MallView = {
   map: {versionLabel: string; source: "provisional" | "coordination"; document: MapDocument};
   stores: Array<{
     id: string; name: string; category: {id: string; label: string};
-    unitId: string | null; floorId: string | null; logoUrl: string | null; isDemo: boolean;
+    unitId: string | null; floorId: string | null; logoUrl: string | null; isDemo: boolean; specialty: string | null; demoImageKey: string | null;
   }>;
 };
 

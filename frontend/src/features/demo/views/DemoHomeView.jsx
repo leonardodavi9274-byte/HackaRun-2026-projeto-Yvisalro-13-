@@ -6,12 +6,12 @@ import {CATEGORIES, DEMO_MALL, STORES} from "../data/catalog.js";
 import {categoryDiscount, discountPercent, formatPrice, recommendations, storiesByStore, wishSummary} from "../models/catalog-model.js";
 import {useDemoStore} from "../viewmodels/DemoStore.jsx";
 import {DemoNotice, DemoPage, WishButton} from "./DemoChrome.jsx";
-import {NearbyOfferSheet} from "./NearbyOfferSheet.jsx";
+import {useNearbyPromotions} from "../../nearby-promotions/viewmodels/useNearbyPromotions.js";
+import {NearbyPromotionDialog} from "../../nearby-promotions/views/NearbyPromotionDialog.jsx";
 import {Initials, ProductGlyph, ProductTile} from "./ProductGlyph.jsx";
 
 const CATEGORY_GLYPH = {eletronicos: "headphones", tenis: "shoe", "cafe-doces": "cup", beleza: "bottle", moda: "shirt", casa: "pot", games: "gamepad", livros: "book", esporte: "ball"};
 const CATEGORY_SHORT = {eletronicos: "Fones", tenis: "Tênis", "cafe-doces": "Café", beleza: "Skincare", moda: "Moda", casa: "Casa", games: "Games", livros: "Livros", esporte: "Esporte"};
-const CATEGORY_QUERY = {eletronicos: "fone", tenis: "tênis", "cafe-doces": "café", beleza: "skincare", moda: "moda", casa: "casa", games: "games", livros: "livro", esporte: "esporte"};
 
 /** Contagem regressiva até o fim do dia (validade fictícia do destaque). */
 function useCountdown() {
@@ -25,6 +25,7 @@ function useCountdown() {
 /** Tela 05 — Início. */
 export function DemoHomeView() {
   const store = useDemoStore(), account = store.account;
+  const nearby = useNearbyPromotions({ownerId: `demo:${account.email}`, categoryIds: account.categoryIds, profileReady: true});
   const countdown = useCountdown();
   const stories = useMemo(storiesByStore, []);
 
@@ -47,7 +48,7 @@ export function DemoHomeView() {
   return <DemoPage current="/inicio" className="demo-home">
     <header className="demo-home-head">
       <AppLink to="/perfil" aria-label="Abrir perfil"><Initials name={account.name} size={58} photo={account.photo} /></AppLink>
-      <div className="demo-home-greeting"><span>{DEMO_MALL.name} · Térreo</span><h1>Olá, {account.name.split(" ")[0]}</h1></div>
+      <div className="demo-home-greeting"><span>{DEMO_MALL.name} · demonstração</span><h1>Olá, {account.name.split(" ")[0]}</h1></div>
       <button type="button" className="demo-bell" aria-label={drops ? `${drops} itens dos seus desejos baixaram de preço` : "Notificações"} onClick={() => navigate("/desejos")}>
         <Icon name="bell" size={22} />{drops > 0 && <span className="demo-dot" />}
       </button>
@@ -70,7 +71,7 @@ export function DemoHomeView() {
     <section className="demo-section">
       <div className="demo-section-head"><h2>Pra você</h2><span>{account.recentSearches.length ? "Pelas suas últimas buscas" : "Pelos seus interesses"}</span></div>
       <div className="demo-for-you">
-        {forYou.map(id => { const d = categoryDiscount(id); return <AppLink key={id} to={"/buscar?q=" + encodeURIComponent(CATEGORY_QUERY[id])} className="demo-for-you-card">
+        {forYou.map(id => { const d = categoryDiscount(id); return <AppLink key={id} to={"/buscar?categoryId=" + encodeURIComponent(id)} className="demo-for-you-card">
           {d > 0 && <span className="demo-badge">-{d}%</span>}<ProductGlyph glyph={CATEGORY_GLYPH[id]} color="#17181d" size={30} /><span>{CATEGORY_SHORT[id]}</span>
         </AppLink>; })}
       </div>
@@ -97,7 +98,7 @@ export function DemoHomeView() {
       </ul>
     </section>
     <DemoNotice compact />
-    <NearbyOfferSheet account={account} />
+    {nearby.promotion && <NearbyPromotionDialog promotion={nearby.promotion} onDismiss={nearby.dismiss} onClose={nearby.close} canRestoreFocus={nearby.canRestoreFocus} />}
   </DemoPage>;
 }
 

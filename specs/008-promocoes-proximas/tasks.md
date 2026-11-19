@@ -75,3 +75,8 @@ Com os contratos das ações definidos, a apresentação de T014 em `NearbyPromo
 ## Implementation Strategy
 
 Entregar fonte mínima e US1 com proteção obrigatória da US2 como primeiro incremento; US3 completa acessibilidade, dispensa e navegação. A funcionalidade é não essencial e a ausência de dados ou serviço não pode bloquear o Início. Não publicar nem aplicar migrações em serviço externo durante este comando.
+
+## Phase 7: Convergence
+
+- [X] T017 Acrescentar produtos e ofertas fictícios de roupas e calçados na fonte única de catálogo, preservando preços documentados correspondentes e valores fixos coerentes para os demais, conforme FR-014 (missing).
+- [X] T018 Criar imagens fictícias correspondentes e exibir produto e loja na promoção, produto na busca e loja no mapa, preservando alternativas textuais, conforme FR-015 (missing).

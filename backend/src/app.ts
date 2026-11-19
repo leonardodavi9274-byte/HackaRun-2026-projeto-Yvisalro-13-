@@ -39,12 +39,14 @@ import {CatalogSimilarService} from "./application/services/catalog-similar.serv
 import {CatalogComparisonService} from "./application/services/catalog-comparison.service.ts";
 import {DemoMallRepository} from "./infrastructure/demo/demo-mall.repository.ts";
 import {DemoPromotionRepository} from "./infrastructure/demo/demo-promotion.repository.ts";
+import {OpenAIChatIntentProvider} from "./infrastructure/openai/chat-intent-provider.ts";
+import {ChatDiscoveryService} from "./application/services/chat-discovery.service.ts";
 export function createApp(){
  const app=express();const health=new HealthController(new SystemStatusService(isSupabaseConfigured()));
  app.disable("x-powered-by");
  app.use((_req,res,next)=>{const started=Date.now();res.locals.requestId=randomUUID();res.setHeader("X-Request-Id",res.locals.requestId);res.on("finish",()=>{console.info(JSON.stringify({requestId:res.locals.requestId,code:res.statusCode,stage:"http",duration:Date.now()-started}));});next();});
  app.use(helmet());app.use(cors({credentials:true,origin(origin,callback){if(!origin||env.frontendOrigins.includes(origin))callback(null,true);else callback(new ApiError(403,"ORIGIN_NOT_ALLOWED","Origem não autorizada."));}}));
- app.use("/api/v1",webRequestGuard);app.use(express.json({limit:"1mb"}));app.get("/health",health.get);
+ app.use("/api/v1",webRequestGuard);app.use("/api/v1/chat",express.json({limit:"10kb",inflate:false}));app.use(express.json({limit:"1mb"}));app.get("/health",health.get);
  const auth=new SupabaseAuthGateway(),repo=new SupabaseRegistrationRepository(),consumerRepo=new SupabaseConsumerRepository(),config=new RegistrationConfigService();
  const webSessions=new WebSessionService(auth,new SupabaseSessionStore()),consumers=new ConsumerService(consumerRepo,repo);
  const registrations=new RegistrationService(auth,repo,consumerRepo,config);
@@ -56,6 +58,7 @@ export function createApp(){
  catalogReader.search=async term=>{const result=await catalogSearch.search({q:term}),seen=new Set<string>();
   return result.offers.filter(o=>{if(seen.has(o.product.id))return false;seen.add(o.product.id);return true;})
    .map(o=>({id:o.product.id,name:o.product.name,isDemo:o.isDemo}));};
- const services={catalog,catalogSearch,catalogSimilar:new CatalogSimilarService(catalog),catalogComparison:new CatalogComparisonService(catalog),mall:new MallService(demo?new DemoMallRepository():new SupabaseMallRepository()),promotions:new PromotionService(demo?new DemoPromotionRepository():new SupabasePromotionRepository()),avatars:new AvatarService(new SupabaseAvatarRepository(),new SharpImageProcessor(),consumers),marketing:new MarketingService(new SupabaseMarketingRepository()),webSessions,consumers,registrations,config,options:new RegistrationOptionsRepository(),identity:new IdentityService(auth,webSessions,consumers),sessions:new SessionService(auth,webSessions,consumers),onboarding:new OnboardingService(registrations,consumers,repo)};
+ const mall=new MallService(demo?new DemoMallRepository():new SupabaseMallRepository());
+ const services={chat:new ChatDiscoveryService(new OpenAIChatIntentProvider(),catalogSearch,mall),catalog,catalogSearch,catalogSimilar:new CatalogSimilarService(catalog),catalogComparison:new CatalogComparisonService(catalog),mall,promotions:new PromotionService(demo?new DemoPromotionRepository():new SupabasePromotionRepository()),avatars:new AvatarService(new SupabaseAvatarRepository(),new SharpImageProcessor(),consumers),marketing:new MarketingService(new SupabaseMarketingRepository()),webSessions,consumers,registrations,config,options:new RegistrationOptionsRepository(),identity:new IdentityService(auth,webSessions,consumers),sessions:new SessionService(auth,webSessions,consumers),onboarding:new OnboardingService(registrations,consumers,repo)};
  app.use("/api/v1",createApiRoutes(health,services));app.use(notFound);app.use(errorHandler);return app;
 }

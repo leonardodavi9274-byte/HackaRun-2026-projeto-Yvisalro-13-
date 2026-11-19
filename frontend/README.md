@@ -39,3 +39,9 @@ Abrir http://127.0.0.1:5173/cadastro. O proxy /api segue para 127.0.0.1:3000; us
 Variáveis: VITE_API_BASE_URL=/api/v1 e API_PROXY_TARGET=http://127.0.0.1:3000. Nenhum segredo fica no frontend.
 
 Veja [execução e configuração](../specs/004-cadastro-preferencias/quickstart.md) e [contrato de telas](../specs/004-cadastro-preferencias/contracts/ui.md). Build de frontend concluído em 2026-11-14; cenários funcionais não foram executados, conforme a política sem testes.
+
+## Assistente de descoberta
+
+A busca oferece o botão do assistente e `/assistente` oferece acesso direto público; no modo de demonstração a busca também oferece a entrada. O chat informa antes do envio que as mensagens são processadas pela OpenAI e pede que não sejam enviados dados pessoais. O histórico da conversa existe somente em memória da tela e é descartado ao limpar, fechar ou recarregar; a aplicação não promete ausência de retenção pelo provedor. Os cartões vêm da API e levam ao produto ou aos detalhes da loja; falhas e ausência de resultados orientam a usar a busca convencional.
+
+O serviço depende da configuração de chave, cobrança e proteção no [backend](../backend/README.md); a chave nunca deve ser incluída no frontend. A presença da interface não confirma configuração de conta, resposta da OpenAI ou operação do catálogo remoto.

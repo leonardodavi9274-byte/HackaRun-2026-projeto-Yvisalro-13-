@@ -4,7 +4,7 @@ import {suggest} from "../../domain/catalog/suggestions.ts";
 import {ApiError} from "../../presentation/http/errors/api-error.ts";
 import type {CatalogReferenceService} from "./catalog-reference.service.ts";
 
-type Filters={q?:unknown;categoryId?:unknown;typeId?:unknown;minPriceCents?:unknown;maxPriceCents?:unknown};
+type Filters={q?:unknown;categoryId?:unknown;typeId?:unknown;storeId?:unknown;minPriceCents?:unknown;maxPriceCents?:unknown};
 const invalid=()=>new ApiError(400,"INVALID_CATALOG_FILTER","Confira os filtros de busca.");
 function string(v:unknown):string {if(v===undefined)return "";if(typeof v!=="string")throw invalid();return v.trim();}
 function cents(v:unknown):number|null {
@@ -19,7 +19,7 @@ export class CatalogSearchService {
  readonly references:CatalogReferenceService;
  constructor(references:CatalogReferenceService){this.references=references;}
  async search(input:Filters){
-  const q=string(input.q),categoryId=string(input.categoryId),typeId=string(input.typeId),
+  const q=string(input.q),categoryId=string(input.categoryId),typeId=string(input.typeId),storeId=string(input.storeId),
    min=cents(input.minPriceCents),max=cents(input.maxPriceCents);
   if(min!==null&&max!==null&&min>max)throw invalid();
   const s=await this.references.snapshot();
@@ -27,7 +27,7 @@ export class CatalogSearchService {
   if(typeId&&!s.types.some(t=>t.id===typeId&&(!categoryId||t.categoryId===categoryId)))throw invalid();
   const visible=s.offers.map(o=>visibleOffer(s,o)).filter((o):o is PublicOffer=>o!==null);
   const matched=visible.map(o=>({offer:o,rank:relevance(s,o,q)})).filter((x):x is {offer:PublicOffer;rank:number}=>x.rank!==null);
-  const filtered=matched.filter(({offer:o})=>(!categoryId||o.product.categoryId===categoryId)&&(!typeId||o.product.typeId===typeId)&&
+  const filtered=matched.filter(({offer:o})=>(!storeId||o.store.id===storeId)&&(!categoryId||o.product.categoryId===categoryId)&&(!typeId||o.product.typeId===typeId)&&
    (min===null&&max===null||o.priceCents!==null&&(min===null||o.priceCents>=min)&&(max===null||o.priceCents<=max)));
   filtered.sort((a,b)=>compare(s,a,b));
   const words=visible.flatMap(o=>[o.product.name,s.categories.find(c=>c.id===o.product.categoryId)?.label??"",

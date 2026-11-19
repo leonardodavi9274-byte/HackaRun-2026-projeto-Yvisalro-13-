@@ -17,7 +17,9 @@ import {ActiveRouteProvider,useActiveRoute} from "../features/mall-map/viewmodel
 import {PromotionSessionProvider} from "../features/nearby-promotions/viewmodels/PromotionSessionProvider.jsx";
 import {VariantDetailView} from "../features/catalog/views/VariantDetailView.jsx";
 import {CatalogSearchView} from "../features/catalog/views/CatalogSearchView.jsx";
+import {DiscoveryChatView} from "../features/chat/views/DiscoveryChatView.jsx";
 import "../styles/catalog.css";
+import "../styles/discovery-chat.css";
 import {isDemoMode} from "../features/demo/demo-mode.js";
 import {DemoStoreProvider} from "../features/demo/viewmodels/DemoStore.jsx";
 import {DemoApplication} from "../features/demo/DemoApplication.jsx";
@@ -42,6 +44,7 @@ function Application(){
  // Mapa público: resolvido antes da espera e da falha da consulta de sessão (research D8).
  if(path==="/mapa")return <MallMapView ownerId={auth.session?.user?.id??null}/>;
  if(path==="/buscar")return <CatalogSearchView/>;
+ if(path==="/assistente")return <main className="catalog-page"><AppLink to="/buscar">Voltar à busca</AppLink><DiscoveryChatView/></main>;
  if(path.startsWith("/produto/")){
   let id="";try{id=decodeURIComponent(path.slice("/produto/".length));}catch{id="";}
   return id&&!id.includes("/")?<VariantDetailView variantId={id}/>:<main><p>Produto não encontrado.</p><AppLink to="/">Voltar ao início</AppLink></main>;
@@ -58,6 +61,6 @@ function Application(){
 }
 export function App(){
  // Modo demonstração (sem Supabase): as 11 telas do protótipo com catálogo fictício.
- if(isDemoMode())return <DemoStoreProvider><ActiveRouteProvider><DemoApplication/></ActiveRouteProvider></DemoStoreProvider>;
+ if(isDemoMode())return <DemoStoreProvider><ActiveRouteProvider><PromotionSessionProvider><DemoApplication/></PromotionSessionProvider></ActiveRouteProvider></DemoStoreProvider>;
  return <RegistrationProvider><ActiveRouteProvider><PromotionSessionProvider><Application/></PromotionSessionProvider></ActiveRouteProvider></RegistrationProvider>;
 }

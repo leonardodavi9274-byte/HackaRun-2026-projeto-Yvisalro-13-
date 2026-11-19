@@ -68,10 +68,12 @@ function productScore(product, tokens) {
  * Resultados por oferta (produto × loja). Regra da especificação: relevância primeiro e, entre
  * resultados igualmente relevantes, menor preço; itens sem estoque sempre por último.
  */
-export function searchCatalog(raw, {onlyPromo = false, onlyInStock = false, type = null} = {}) {
+export function searchCatalog(raw, {onlyPromo = false, onlyInStock = false, type = null, storeId = null, categoryId = null} = {}) {
   const query = parseQuery(raw);
   const matches = PRODUCTS.map(p => ({product: p, score: productScore(p, query.tokens)})).filter(m => m.score > 0);
   let results = matches.flatMap(({product, score}) => product.offers.map(offer => ({product, offer, store: storeById(offer.storeId), score})));
+  if (storeId) results = results.filter(r => r.offer.storeId === storeId);
+  if (categoryId) results = results.filter(r => r.product.categoryId === categoryId);
   if (query.maxCents !== null) results = results.filter(r => r.offer.priceCents <= query.maxCents);
   const types = [...new Set(results.map(r => r.product.type).filter(Boolean))];
   if (onlyPromo) results = results.filter(r => r.offer.previousCents);
@@ -95,7 +97,8 @@ function understood(query, products) {
 export function comparison(results) {
   const first = results.find(r => r.offer.stock > 0);
   if (!first) return null;
-  const offers = inStockOffers(first.product).sort((a, b) => a.priceCents - b.priceCents);
+  // Compare apenas ofertas da mesma entrada de produto já explícita e presentes nos filtros ativos.
+  const offers = results.filter(r => r.product.id === first.product.id && r.offer.stock > 0).map(r => r.offer).sort((a, b) => a.priceCents - b.priceCents);
   if (offers.length < 2) return null;
   const cheapest = offers[0], priciest = offers.at(-1);
   return {product: first.product, count: offers.length, cheapest: storeById(cheapest.storeId), priciest: storeById(priciest.storeId), diffCents: priciest.priceCents - cheapest.priceCents};

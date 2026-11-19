@@ -5,6 +5,7 @@ import {isNetworkFailure} from "../../../shared/services/http-client.js";
 import {mallRepository} from "../../mall-map/repositories/mall.repository.js";
 import {SimilarProducts} from "./SimilarProducts.jsx";
 import {OfferComparison} from "./OfferComparison.jsx";
+import {DemoImage,demoProductImage,demoCategoryImage} from "../../../shared/components/DemoImage.jsx";
 
 export function VariantDetailView({variantId}){
  const [state,setState]=useState({loading:true,data:null,error:null}),[attempt,setAttempt]=useState(0);
@@ -36,6 +37,8 @@ export function VariantDetailView({variantId}){
   {state.loading&&<p role="status">Carregando produto…</p>}
   {state.error&&<div role="alert"><p>{state.error}</p><button onClick={()=>setAttempt(x=>x+1)}>Tentar novamente</button></div>}
   {state.data&&<><h1>{state.data.product.name}</h1><p>{state.data.variant.label}</p>
+   <DemoImage file={demoProductImage(state.data.variant.id,state.data.product.isDemo)||demoCategoryImage(state.data.offers[0]?.store.demoImageKey,state.data.product.isDemo)} alt="Ilustração de produto de demonstração" className="catalog-detail-image"/>
+   {!demoProductImage(state.data.variant.id,state.data.product.isDemo)&&demoCategoryImage(state.data.offers[0]?.store.demoImageKey,state.data.product.isDemo)&&<p className="catalog-demo">Ilustração da categoria; não representa o produto exato.</p>}
    {state.data.product.isDemo&&<p className="catalog-demo">Produto fictício de demonstração</p>}
    <OfferComparison offers={state.data.offers} stores={stores} mapLoading={mapLoading}/>
    {similar.loading&&<p role="status">Carregando semelhantes…</p>}

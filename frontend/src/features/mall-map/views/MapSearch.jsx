@@ -24,7 +24,7 @@ export function MapSearch({query,onQuery,suggestions,floorNameOf,onSelect}){
    {suggestions.length?<ul id={listId} role="listbox" aria-label="Lojas encontradas">
     {suggestions.map((store,i)=><li key={store.id} id={`${listId}-${i}`} role="option" aria-selected={i===active}
      className={i===active?"is-active":""} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(store)}>
-     <strong>{store.name}</strong><span>{store.positioned?floorNameOf(store.floorId):"Localização no mapa indisponível"} · {store.category.label}</span>
+     <strong>{store.name}</strong><span>{store.positioned?floorNameOf(store.floorId):"Localização no mapa indisponível"} · {store.specialty||store.category.label}</span>
     </li>)}
    </ul>:<div id={listId} className="map-search-empty" role="status"><p>Nenhuma loja encontrada</p>
     <button type="button" className="text-button" onMouseDown={e=>e.preventDefault()} onClick={()=>{onQuery("");setActive(-1);}}>Limpar busca</button></div>}

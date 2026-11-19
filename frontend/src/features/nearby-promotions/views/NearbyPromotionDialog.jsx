@@ -1,5 +1,6 @@
 import {useEffect,useId,useRef} from "react";
 import {navigate} from "../../../app/navigation.js";
+import {DemoImage,demoOfferImage,demoStoreImage,demoStoreCategoryImage,demoCategoryImage} from "../../../shared/components/DemoImage.jsx";
 import "../../../styles/nearby-promotions.css";
 const currency=cents=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(cents/100);
 const date=value=>new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short"}).format(new Date(value));
@@ -18,10 +19,17 @@ export function NearbyPromotionDialog({promotion,onDismiss,onClose,canRestoreFoc
   else if(!event.shiftKey&&document.activeElement===buttons.at(-1)){event.preventDefault();buttons[0].focus();}
  }
  const {offer,store,distanceM,floorName,interestMatch,mapIsDemo,locationMissing}=promotion;
+ const productImage=demoOfferImage(offer.id,offer.isDemo),storeImage=demoStoreImage(store.id,store.isDemo),storeCategoryImage=demoStoreCategoryImage(store.demoImageKey,store.isDemo),categoryImage=demoCategoryImage(store.demoImageKey,store.isDemo&&offer.isDemo);
  return <div className="promotion-backdrop"><section ref={dialog} className="promotion-dialog" role="dialog" aria-modal="true" aria-labelledby={title} onKeyDown={onKeyDown}>
   <button type="button" className="promotion-close" aria-label="Fechar promoção" onClick={onDismiss}>×</button>
   <p className="promotion-eyebrow">{offer.isDemo?"Oferta de demonstração":"Oferta próxima"}</p>
   <h2 id={title}>Promoção próxima</h2>
+  <div className="promotion-images">
+   <DemoImage file={productImage||categoryImage} alt={productImage?`Imagem ilustrativa de ${offer.productName}`:"Ilustração genérica da categoria de produtos"} className="promotion-product-image"/>
+   <DemoImage file={storeImage||storeCategoryImage} alt={storeImage?`Fachada ilustrativa da loja ${store.name}`:"Fachada ilustrativa genérica de loja da categoria"} className="promotion-store-image"/>
+  </div>
+  {!productImage&&categoryImage&&<p>Ilustração da categoria; não representa o produto exato.</p>}
+  {!storeImage&&storeCategoryImage&&<p>Fachada ilustrativa compartilhada pela categoria.</p>}
   <p className="promotion-product">{offer.productName}</p>
   <p>{store.name} · {floorName}</p>
   <p><strong className="promotion-price">{currency(offer.priceCents)}</strong>{offer.previousPriceCents!==null&&<span className="promotion-previous"> Antes: {currency(offer.previousPriceCents)}</span>}</p>

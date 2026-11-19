@@ -5,15 +5,19 @@ import {VEREDAS_MAP_DOCUMENT, VEREDAS_STORES} from "./veredas-seed.ts";
 export const DEMO_CATEGORIES: Record<string, string> = {
   moda: "Moda", tenis: "Tênis", eletronicos: "Eletrônicos", beleza: "Beleza", casa: "Casa",
   "cafe-doces": "Café e doces", games: "Games", livros: "Livros", esporte: "Esporte",
-  alimentacao: "Alimentação", servicos: "Serviços", lazer: "Lazer",
+  alimentacao: "Alimentação", servicos: "Serviços", lazer: "Lazer", presentes: "Presentes", pets: "Pet shop",
 };
 
 export const DEMO_MALL_ID = "veredas-douradas";
+const STORE_IMAGES: Record<string, string> = {
+  "moda-leve": "moda", "passo-firme": "calcados", "pixel-house": "tecnologia",
+  "brilho-beleza": "beleza", "pagina-viva": "livros", "ponto-esporte": "calcados",
+  "arena-games": "tecnologia", "grao-fino": "cafe", "cantinho-das-letras": "presentes", "universo-pixel": "pets",
+};
 
 /**
- * Shopping Veredas Douradas em memória, usado quando o Supabase não está configurado: planta de
- * dois pisos em escala real (0021_veredas_douradas_map.sql) com as lojas do catálogo do protótipo
- * posicionadas por backend/scripts/generate-demo-veredas.mjs. Todos os nomes são fictícios.
+ * Shopping Veredas Douradas em memória: mapa original de dois pisos e percursos simulados,
+ * com as dez lojas aprovadas. Todos os dados são fictícios.
  */
 export class DemoMallRepository implements MallRepository {
   async activeMall(): Promise<ActiveMallRecord> {
@@ -22,7 +26,7 @@ export class DemoMallRepository implements MallRepository {
       map: {versionLabel: "planta-2026-11", source: "coordination", document: structuredClone(VEREDAS_MAP_DOCUMENT)},
       stores: VEREDAS_STORES.map(s => ({
         id: s.id, name: s.name, category: {id: s.categoryId, label: DEMO_CATEGORIES[s.categoryId] ?? s.categoryId},
-        unitId: s.unitId, logoUrl: null, isDemo: true,
+        unitId: s.unitId, logoUrl: null, isDemo: true, specialty: null, demoImageKey: STORE_IMAGES[s.id] ?? null,
       })),
     };
   }

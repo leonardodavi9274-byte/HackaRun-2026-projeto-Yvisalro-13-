@@ -41,3 +41,13 @@ O frontend de desenvolvimento é `http://127.0.0.1:5173` e o proxy `/api` aponta
 | Fonte falha, item removido ou consulta vazia | Distinguir erro, referência ausente e resultado vazio; não mostrar preço, estoque ou equivalência inventados. |
 
 Histórico, desejos e recomendações da 009 permanecem dependentes de sua própria integração. Não afirmar que foram implementados por disponibilizar o catálogo.
+
+## Ampliação — chat de descoberta
+
+O código do chat foi implementado localmente e `npm run build` concluiu com sucesso em 2026-11-16 usando Node 24.22.3. Nenhum cenário funcional, chamada à OpenAI, configuração de conta ou verificação de dados remotos foi executado nesta etapa. A política do projeto não exige testes como etapa padrão; compilação não prova funcionamento do chat.
+
+1. Preparar Node e dependências como acima, catálogo de demonstração e lojas no ambiente escolhido. Confirmar conta OpenAI com acesso a `gpt-5.4-mini`, cobrança e teto de gastos configurados. Configurar `OPENAI_API_KEY` apenas no backend, `OPENAI_MODEL=gpt-5.4-mini`, `CHAT_ENABLED=true` e `CHAT_BUDGET_CONFIRMED=true`; não versionar segredos. Em desenvolvimento local usar `CHAT_RATE_MODE=local`; em ambiente público configurar limite compartilhado na borda e confirmar com `CHAT_RATE_MODE=edge` e `CHAT_EDGE_RATE_CONFIRMED=true`, conforme [backend/README.md](../../backend/README.md). As confirmações são declarações do operador, não verificações automáticas. Sem configuração completa o chat retorna indisponibilidade.
+2. Na raiz, usar `npm run build` e `npm run dev` depois da instalação, conforme o guia existente. Abrir `http://localhost:5173/assistente` ou a busca. Build apenas verifica compilação; não comprova disponibilidade dos serviços.
+3. No chat, perguntar por um produto e por uma loja presentes no catálogo de demonstração. Esperar opções com dados conhecidos, identificação fictícia e links corretos; perguntar em seguida por uma característica relacionada e limpar a conversa. Atualizar a página deve descartar o histórico local.
+4. Pedir item inexistente e comparar com a condição de API ou OpenAI indisponível: vazio e erro devem ser diferentes, com acesso à busca comum. Verificar que informação ausente não vira preço, estoque ou endereço inventado.
+5. Consultar [contrato do chat](contracts/chat.md) e [modelo](data-model.md#ampliação--chat-de-descoberta) para limites, estados, privacidade e navegação. Não inserir dados pessoais ou credenciais nas mensagens.

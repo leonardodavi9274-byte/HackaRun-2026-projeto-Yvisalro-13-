@@ -18,7 +18,7 @@ export class SupabaseMallRepository implements MallRepository {
     const [mapResult, storesResult] = await Promise.all([
       db.from("mall_maps").select("version_label,source,document")
         .eq("mall_id", mall.id).eq("active", true).maybeSingle(),
-      db.from("stores").select("id,name,unit_id,logo_url,is_demo,category:interest_categories(id,label)")
+      db.from("stores").select("id,name,unit_id,logo_url,is_demo,specialty,demo_image_key,category:interest_categories(id,label)")
         .eq("mall_id", mall.id).eq("active", true),
     ]);
     if (mapResult.error) throw new MallRepositoryError(`mall_maps: ${mapResult.error.code ?? "erro"}`);
@@ -32,6 +32,7 @@ export class SupabaseMallRepository implements MallRepository {
       return {
         id: row.id, name: row.name, category: {id: category.id, label: category.label},
         unitId: row.unit_id ?? null, logoUrl: row.logo_url ?? null, isDemo: Boolean(row.is_demo),
+        specialty: row.specialty ?? null, demoImageKey: row.is_demo ? row.demo_image_key ?? null : null,
       };
     });
 

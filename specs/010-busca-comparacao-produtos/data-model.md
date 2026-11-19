@@ -40,3 +40,15 @@ Ofertas de mesma variante em lojas diferentes são comparáveis; outras variante
 - Tabelas de catálogo seguem o padrão da 005/008: RLS e sem acesso direto de `anon`/`authenticated`; só o backend lê com credencial apropriada e expõe dados públicos publicados. Não expor chaves nem aceitar escrita empresarial nesta entrega.
 - Não registrar termos privados em logs. Buscas anônimas não são associadas a conta. Um registro autenticado futuro de histórico segue a feature 009, sua autorização, idempotência e exclusão individual.
 - O destino é sempre `storeId` da oferta. Piso/posição só aparecem quando conhecidos no mapa; ausência da posição não bloqueia busca ou comparação, mas indisponibiliza o encaminhamento ao local com explicação.
+## Ampliação — chat de descoberta
+
+Esta seção é um desenho temporário e não cria tabelas ou migrações. As entidades existentes deste documento continuam válidas.
+
+| Entidade | Campos e regras | Relações e ciclo de vida |
+| --- | --- | --- |
+| Conversa local | Lista limitada de turnos; sem identidade ou token no conteúdo. Valores e limites do contrato de chat. | Reside apenas em memória na interface; limpar, fechar ou recarregar descarta. A API valida cada solicitação e não persiste o histórico. |
+| Turno | Papel permitido `user` ou `assistant`, texto limitado; mensagens anteriores são dados não confiáveis, não instruções. | Pertence à conversa local; um envio produz no máximo uma resposta ou erro. |
+| Intenção interpretada | `product_search`, `store_search`, `clarify` ou `unsupported`; consulta e filtros opcionais validados pelo servidor. | Produzida pela IA para o turno atual e descartada após processamento; não pode conceder acesso ou escolher rotas arbitrárias. |
+| Opção de descoberta | Tipo `offer` ou `store`, ID estável, nome e fatos conhecidos; oferta contém loja, preço em centavos ou nulo e disponibilidade; loja contém localização conhecida ou nula. | Projetada de catálogo/lojas consultados, sem persistência adicional; destinos só a partir dos IDs validados. Sinalização de demonstração segue registro de origem. |
+
+Estados da solicitação: `idle → loading → results | empty | clarify | unsupported | error`; somente consulta concluída sem correspondência gera `empty`. Repetir ou limpar volta a `idle`. Fonte indisponível, limite ou erro de IA gera `error`, sem fatos gerados. Atualizações concorrentes não devem permitir que resposta antiga substitua a mais recente.

@@ -12,6 +12,14 @@
 
 Esta é uma funcionalidade **não essencial**, condicionada à disponibilidade de ofertas e ao recorte aprovado para a entrega. A proteção do trajeto ativo continua obrigatória sempre que ofertas de proximidade forem apresentadas. Este documento descreve comportamento desejado, não comprova sua implementação.
 
+## Clarifications
+
+### Session 2026-11-14
+
+- Q: Como definir os preços dos novos produtos de roupas e calçados? → A: Reutilizar preços documentados e criar preços fictícios para os demais produtos, identificando-os como demonstração.
+- Q: Você quer imagens de produtos e lojas somente no pop-up de promoção ou também em outras telas? → A: Também na busca e no mapa.
+- Q: Como os preços serão atualizados depois da criação dos produtos? → A: Usar preços fictícios fixos para a demonstração.
+
 ## User Scenarios & Testing *(mandatory)*
 
 Os cenários são critérios de aceite, não registro de testes executados nem exigência de uma etapa de testes no fluxo sem testes da constituição.
@@ -31,6 +39,8 @@ Como consumidor, quero conhecer uma promoção de loja próxima ao ponto que esc
 3. **Given** uma oferta ligada a uma categoria de interesse salva, **When** ela é exibida, **Then** a justificativa pode mencionar essa categoria; sem correspondência conhecida, não inventa uma justificativa de interesse nem histórico de compras.
 4. **Given** nenhum ponto interno escolhido, **When** a pessoa abre o Início, **Then** nenhum pop-up é apresentado como próximo; o mapa permanece disponível para escolher um ponto.
 5. **Given** nenhuma oferta elegível, **When** a pessoa usa o Início, **Then** ele continua disponível sem pop-up nem mensagem de erro intrusiva.
+6. **Given** produtos de roupas e calçados de demonstração, **When** suas ofertas são apresentadas, **Then** os preços correspondentes documentados são preservados e os demais são valores fixos fictícios identificados como demonstração.
+7. **Given** imagens de demonstração disponíveis, **When** uma promoção de roupa ou calçado aparece, **Then** mostra a imagem do produto e a identificação visual da loja; na busca mostra a imagem do produto e no mapa, a identificação visual da loja. Sem imagem, mantém o nome e o uso da tela.
 
 ### User Story 2 - Preservar a atenção durante o trajeto (Priority: P1)
 
@@ -90,6 +100,8 @@ Como consumidor, quero fechar a oferta ou escolher o caminho para a loja para co
 - **FR-011**: Operar com teclado e tecnologias assistivas, identificando as ações por texto acessível, com foco visível e retorno do foco ao conteúdo de origem ao fechar; informações de disponibilidade não dependem somente de cor. Aceite: US3.4.
 - **FR-012**: Em falha, falta de conexão ou impossibilidade de confirmar a elegibilidade, não apresentar dados não confirmados; preservar acesso aos fluxos de Início e mapa e suas mensagens existentes. Aceite: US1.5 e casos de erro e oferta alterada.
 - **FR-013**: Tratar o pop-up como apresentação dentro do aplicativo, separada da autorização para e-mails promocionais e de alertas solicitados; abrir ou dispensar não altera essas escolhas. Aceite: caso de separação de preferências.
+- **FR-014**: Para novos exemplos de roupas e calçados, reutilizar os preços documentados das ofertas correspondentes e definir valores fictícios coerentes e fixos para os demais; identificar os dados como demonstração e não apresentá-los como preços reais. Atualização automática de preços e gestão empresarial não fazem parte deste recorte. Aceite: US1.6.
+- **FR-015**: Apresentar imagem do produto e identificação visual da loja no pop-up promocional, imagem do produto na busca e identificação visual da loja no mapa. As imagens de demonstração devem corresponder aos produtos e lojas fictícios identificados; caso uma imagem não esteja disponível, preservar a identificação textual e o uso da tela. Aceite: US1.7.
 
 ### Key Entities
 

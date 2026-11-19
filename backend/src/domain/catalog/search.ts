@@ -4,6 +4,7 @@ export function relevance(snapshot:CatalogSnapshot,offer:PublicOffer,term:string
  const q=normalizeSearch(term);if(!q)return 0;
  if(normalizeSearch(offer.product.name).includes(q))return 0;
  if(snapshot.synonyms.some(s=>(s.productId===offer.product.id||s.categoryId===offer.product.categoryId)&&normalizeSearch(s.term).includes(q)))return 1;
+ if(normalizeSearch(offer.store.name).includes(q))return 1;
  const category=snapshot.categories.find(c=>c.id===offer.product.categoryId);
  return category&&normalizeSearch(category.label).includes(q)?2:null;
 }

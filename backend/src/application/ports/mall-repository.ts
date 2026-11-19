@@ -4,7 +4,7 @@ export type MallRecord = {
 export type MallMapRecord = { versionLabel: string; source: "provisional" | "coordination"; document: unknown };
 export type StoreRecord = {
   id: string; name: string; category: { id: string; label: string };
-  unitId: string | null; logoUrl: string | null; isDemo: boolean;
+  unitId: string | null; logoUrl: string | null; isDemo: boolean; specialty: string | null; demoImageKey: string | null;
 };
 export type ActiveMallRecord = { mall: MallRecord; map: MallMapRecord; stores: StoreRecord[] };
 

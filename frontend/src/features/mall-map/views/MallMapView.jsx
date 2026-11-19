@@ -60,7 +60,9 @@ export function MallMapView({ownerId}){
  const routing=useRouteViewModel(map.index,map.graph,ownerId);
  const location=useLocationViewModel(map.index?.mall);
  const storeParam=useSearchParam("loja");
+ const detailParam=useSearchParam("detalhe");
  const handledParam=useRef(null);
+ const handledDetail=useRef(null);
  const {route}=routing;
 
  // US5: /mapa?loja={storeId} pré-seleciona a loja como destino e segue para "Onde você está?".
@@ -72,6 +74,15 @@ export function MallMapView({ownerId}){
   map.closeList();map.selectStore(store.id);
   if(routing.isActive)routing.requestRoute(store.id);else routing.openPicker(store.id);
  },[map.load.status,storeParam]);
+
+ // Abertura de detalhes não inicia nem solicita trajeto, inclusive para loja sem posição.
+ useEffect(()=>{
+  if(map.load.status!=="ready"||!detailParam||handledDetail.current===detailParam)return;
+  handledDetail.current=detailParam;
+  const store=map.index.storeById.get(detailParam);
+  if(!store){map.setNotice(NOT_FOUND);return;}
+  map.closeList();map.selectStore(store.id);
+ },[map.load.status,detailParam]);
 
  // O mapa acompanha a rota: no 1º passo mostra o trajeto inteiro do piso; depois, o trecho do passo
  // atual (incluindo a troca de piso); na chegada, a loja. Sempre na área não coberta pelo painel.

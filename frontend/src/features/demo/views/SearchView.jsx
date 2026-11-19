@@ -16,6 +16,7 @@ function StockLabel({stock}) {
 /** Tela 06 — Resultados da busca. */
 export function SearchView() {
   const store = useDemoStore(), qParam = useSearchParam("q") ?? "", all = useSearchParam("todos") === "1";
+  const storeId = useSearchParam("storeId"), categoryId = useSearchParam("categoryId");
   const [text, setText] = useState(qParam), [filters, setFilters] = useState({onlyPromo: false, onlyInStock: false, type: null});
   const [showFilters, setShowFilters] = useState(false);
   const inputRef = useRef(null);
@@ -24,11 +25,11 @@ export function SearchView() {
   useEffect(() => { setText(qParam); setFilters({onlyPromo: false, onlyInStock: false, type: null}); if (qParam) store.recordSearch(qParam); }, [qParam]);
   useEffect(() => { if (!qParam && !all) inputRef.current?.focus(); }, []);
 
-  const {results, types, understood, query} = useMemo(() => searchCatalog(term, filters), [term, filters]);
+  const {results, types, understood, query} = useMemo(() => searchCatalog(term, {...filters, storeId, categoryId}), [term, filters, storeId, categoryId]);
   const compare = useMemo(() => comparison(results), [results]);
-  const searching = Boolean(term) || all;
+  const searching = Boolean(term) || all || Boolean(storeId) || Boolean(categoryId);
 
-  const submit = event => { event.preventDefault(); navigate("/buscar?q=" + encodeURIComponent(text.trim())); };
+  const submit = event => { event.preventDefault(); const params = new URLSearchParams(); if (text.trim()) params.set("q", text.trim()); if (storeId) params.set("storeId", storeId); if (categoryId) params.set("categoryId", categoryId); if (!text.trim() && !storeId && !categoryId) params.set("todos", "1"); navigate("/buscar?" + params.toString()); };
   const toggle = key => setFilters(f => ({...f, [key]: !f[key]}));
 
   return <DemoPage current="/buscar" className="demo-search">
@@ -39,18 +40,20 @@ export function SearchView() {
         <button type="button" className="demo-filter-button" aria-label="Filtros" aria-expanded={showFilters} onClick={() => setShowFilters(v => !v)}><Icon name="filter" size={22} /></button>
       </div>
     </form>
+    <p><button type="button" onClick={() => navigate("/assistente")}>Conversar com assistente de IA</button></p>
 
     {!searching && <section className="demo-section">
-      {store.account.recentSearches.length > 0 && <>
+      {(store.account?.recentSearches?.length ?? 0) > 0 && <>
         <div className="demo-section-head"><h2>Buscas recentes</h2><button type="button" className="text-button" onClick={store.clearSearches}>Limpar</button></div>
         <ul className="demo-chip-list">{store.account.recentSearches.map(t => <li key={t}><button type="button" className="demo-chip" onClick={() => navigate("/buscar?q=" + encodeURIComponent(t))}>{t}</button></li>)}</ul>
       </>}
       <div className="demo-section-head"><h2>Categorias</h2></div>
-      <ul className="demo-chip-list">{CATEGORIES.map(c => <li key={c.id}><button type="button" className="demo-chip" onClick={() => navigate("/buscar?q=" + encodeURIComponent(c.label))}>{c.label}</button></li>)}</ul>
+      <ul className="demo-chip-list">{CATEGORIES.map(c => <li key={c.id}><button type="button" className="demo-chip" onClick={() => navigate("/buscar?categoryId=" + encodeURIComponent(c.id))}>{c.label}</button></li>)}</ul>
       <p className="muted">Dica: escreva o preço máximo, como “tênis até 250”.</p>
     </section>}
 
     {searching && <>
+      {(storeId || categoryId) && <p><button type="button" className="text-button" onClick={() => navigate("/buscar?todos=1")}>Limpar seleção de loja e categoria</button></p>}
       {term && <p className="demo-understood">Entendemos: <strong>{understood.subject || term}</strong>{understood.maxCents !== null && <> · preço até <strong>{formatPrice(understood.maxCents)}</strong></>}</p>}
       <div className={"demo-filters" + (showFilters ? " is-open" : "")} role="group" aria-label="Filtros">
         <button type="button" className="demo-chip" aria-pressed={filters.onlyPromo} onClick={() => toggle("onlyPromo")}>Em promoção</button>
@@ -60,7 +63,7 @@ export function SearchView() {
       {compare && <p className="demo-compare"><Icon name="pulse" size={22} /><span><strong>{compare.product.name} em {compare.count} lojas.</strong> Na {compare.cheapest.name} sai {formatPrice(compare.diffCents)} mais barato que na {compare.priciest.name}.</span></p>}
       <h2 className="demo-sort-label" aria-live="polite">{results.length ? `${results.length} ${results.length === 1 ? "resultado" : "resultados"} · mais relevantes, depois menor preço` : "Nenhum resultado"}</h2>
       {results.length === 0 && <div className="demo-empty">
-        <p>Não encontramos produtos cadastrados para “{query.raw}”{query.maxCents !== null ? ` até ${formatPrice(query.maxCents)}` : ""}.</p>
+        <p>Não encontramos produtos cadastrados{query.raw ? ` para “${query.raw}”` : " para esta seleção"}{query.maxCents !== null ? ` até ${formatPrice(query.maxCents)}` : ""}.</p>
         <p className="muted">Tente outra palavra, aumente o preço máximo ou retire filtros. Tudo bem sair sem comprar.</p>
       </div>}
       <ul className="demo-results">

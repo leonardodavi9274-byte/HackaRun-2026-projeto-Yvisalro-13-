@@ -270,3 +270,9 @@ Estes roteiros descrevem resultados esperados e não foram executados nesta entr
 
 As telas documentadas correspondem às páginas do PDF **Achei — telas do app**. O [planejamento inicial](../README.md) e a [especificação do produto](../specs/001-vitrine-perto/spec.md) registram as decisões que orientam os comportamentos previstos.
 
+## Assistente de descoberta na web
+
+O código da busca inclui um assistente textual acessível também em `/assistente`, fora das 11 imagens originais, que permanecem referência do protótipo. Antes do envio, a interface informa que mensagens são processadas pela OpenAI e orienta a não incluir dados pessoais. O histórico é temporário e pode ser limpo; resultados consultados levam ao produto ou aos detalhes da loja, sem iniciar trajeto automaticamente. A interface prevê carregamento, vazio, esclarecimento e falha, com busca comum como alternativa.
+
+O funcionamento depende de configuração do backend, conta OpenAI, limites e dados consultáveis; a existência do código não comprova acesso ao serviço remoto nem execução dos cenários. Detalhes: [feature 010](../specs/010-busca-comparacao-produtos/plan.md#ampliação-planejada--chat-de-descoberta-2026-11-16).
+

@@ -142,3 +142,30 @@ Como consumidor, quero comparar ofertas do mesmo produto em lojas diferentes par
 - A feature 009 prevê recomendações derivadas exclusivamente de buscas de produtos e histórico por conta; esta especificação não altera as decisões sobre desejos, recomendações ou privacidade.
 - O catálogo desta entrega é de demonstração; cadastro e atualização pelas lojas ficam para outra entrega. Sua integração com a fonte limitada da feature 008 deve respeitar a fonte principal única prevista na constituição.
 - A ordem alfabética dentro dos dois grupos e a posição de disponíveis sem preço são detalhes definidos para completar a regra escolhida. A meta de compreensão é proposta, não um resultado já medido. Recursos adicionais em outras telas ou no README não são automaticamente incluídos neste recorte.
+
+## Ampliação planejada — assistente de lojas e produtos (2026-11-16)
+
+O usuário solicitou um chat com IA da OpenAI para ajudar clientes a encontrar lojas e produtos e pediu que a documentação existente orientasse a escolha da feature. Esta ampliação acrescenta requisitos à 010 sem substituir suas regras de busca, comparação e demonstração. Não indica implementação concluída.
+
+### História 4 — Conversar para descobrir (P1)
+
+Como visitante, quero descrever em linguagem natural o que procuro e receber opções de lojas ou produtos do shopping para continuar a busca e abrir os detalhes relevantes.
+
+1. Ao enviar uma pergunta sobre produto ou categoria cadastrada, receber opções correspondentes com loja e, quando conhecidos, preço e disponibilidade; dados fictícios permanecem identificados.
+2. Ao perguntar por loja ou categoria de loja, receber lojas encontradas e acesso aos seus detalhes; localização ausente é informada, sem iniciar rota automaticamente.
+3. Ao não haver correspondência, receber essa informação e poder reformular a pergunta; caso necessário, receber pergunta curta para esclarecer a intenção.
+4. Ao ocorrer falha de conexão, catálogo ou serviço de IA, receber indicação da condição e acesso à busca comum; falha nunca é apresentada como resultado vazio.
+5. Poder fazer uma pergunta de acompanhamento durante a sessão, limpar a conversa e usar o chat sem conta; fechamento ou recarga encerra o histórico local.
+
+### Requisitos adicionais
+
+- **FR-017**: Oferecer conversa textual acessível por teclado e sem autenticação para descoberta de lojas e produtos, com identificação de que é um assistente de IA e aviso de envio das mensagens à OpenAI antes do uso. Aceite: história 4.1–5.
+- **FR-018**: Usar os dados disponíveis do catálogo e das lojas como fonte das opções, identificando demonstração e ausência de preço, estoque ou localização; nunca afirmar dados ausentes ou equivalência não cadastrada. Aceite: história 4.1–3.
+- **FR-019**: Permitir abrir detalhes das opções retornadas e, quando cabível, acessar o mapa pelo fluxo existente, que exige escolha de ponto inicial. Aceite: história 4.1–2.
+- **FR-020**: Distinguir carregamento, ausência de resultado, necessidade de esclarecimento e indisponibilidade, com alternativa de busca comum e possibilidade de nova tentativa. Aceite: história 4.3–4.
+- **FR-021**: Manter histórico somente na sessão de interface, permitir limpá-lo e não solicitar dados pessoais para descoberta. A mensagem pode ser enviada ao provedor para processamento; não prometer ausência de retenção pelo provedor. Aceite: história 4.5.
+- **FR-022**: Limitar o chat a descoberta e informações disponíveis; compras, reservas, alterações do catálogo, dados privados e ações administrativas não integram a entrega. Aceite: história 4.
+
+**Critérios de sucesso**: em todos os cenários de referência com opções, as informações factuais exibidas vêm de registros consultados; em cenários sem resultado ou com falha, os estados são distintos e existe caminho para a busca comum. Nenhuma meta de desempenho ou resultado medido é afirmado.
+
+**Premissas**: primeira versão apenas na web, com texto e histórico temporário; conta e faturamento da OpenAI, limites operacionais e configuração segura são pré-requisitos da ativação, não serviços já configurados. O pedido por “Codex” foi esclarecido como IA da OpenAI, com escolha do modelo adequada pelo projeto.
